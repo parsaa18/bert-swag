@@ -1,0 +1,8 @@
+project:
+  name: bert-swag
+  stage: pretraining
+
+paths:
+  data: data/
+  checkpoints: checkpoints/
+  outputs: outputs/

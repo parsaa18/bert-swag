@@ -1,0 +1,8 @@
+project:
+  name: bert-swag
+  stage: finetuning
+
+paths:
+  data: data/
+  checkpoints: checkpoints/
+  outputs: outputs/

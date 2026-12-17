@@ -1,3 +1,3 @@
-from .embedding import WordEmbeddings
+from .embedding import WordEmbeddings, PositionEmbeddings
 
-__all__ = ["WordEmbeddings"]
+__all__ = ["WordEmbeddings", "PositionEmbeddings"]

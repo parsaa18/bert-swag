@@ -6,12 +6,14 @@ TEMP_DIR = Path("outputs/tokenizer_inspection")
 CORPUS_PATH = TEMP_DIR / "sample.txt"
 
 TEMP_DIR.mkdir(parents=True, exist_ok=True)
-
 CORPUS_PATH.write_text(
+    "hello\n"
     "The cat is learning natural language processing.\n"
     "BERT is a language model.\n"
     "Transformers process natural language.\n"
-    "We are building BERT from scratch.\n",
+    "We are building BERT from scratch.\n"
+    "hello again \n"
+    "the dog is playing with the ball\n",
     encoding="utf-8",
 )
 
@@ -45,12 +47,22 @@ for i, (token, token_id) in enumerate(zip(encoding.tokens, encoding.ids)):
 print("\nDecoded:", tokenizer.decode(encoding.ids))
 
 batch_encoding = tokenizer.encode_batch(
-    ["The cat is sleeping.", "The dog is playing.", "hello"]
+    [
+        ("The cat is sleeping.", "The dog is playing."),
+        ("hello", "how are you"),
+    ]
 )
 
-for enc in batch_encoding:
+for i, enc in enumerate(batch_encoding):
+    print("\n", i)
     print("Tokens:", enc.tokens)
     print("IDs:", enc.ids)
     print("Attention mask:", enc.attention_mask)
     print("Type IDs:", enc.type_ids)
     print("Special tokens mask:", enc.special_tokens_mask)
+
+# - tokens are human-readable pieces of text.
+# - ids are numerical identifiers for those pieces.
+# - attention_mask tells the model which positions are padding.
+# - type_ids distinguish sentence A from sentence B.
+# - special_tokens_mask identifies special tokens.

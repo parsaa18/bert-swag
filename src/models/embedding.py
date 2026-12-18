@@ -52,3 +52,38 @@ class PositionEmbeddings(nn.Module):
         position_ids = position_ids.unsqueeze(0).expand(batch_size, -1)
 
         return self.embedding(position_ids)
+
+
+class BertEmbedding(nn.Module):
+    def __init__(
+        self,
+        vocab_size,
+        embedding_dim,
+        pad_token_id,
+        max_position_embeddings,
+        dropout_prob: float = 0.2,
+        layer_norm_eps: float = 1e-12,
+    ):
+        super().__init__()
+
+        self.word_embedding = WordEmbeddings(vocab_size, embedding_dim, pad_token_id)
+
+        self.position_embedding = PositionEmbeddings(
+            max_position_embeddings, embedding_dim
+        )
+
+        self.layer_norm = nn.LayerNorm(
+            normalized_shape=embedding_dim, eps=layer_norm_eps
+        )
+
+        self.dropout = nn.Dropout(p=dropout_prob)
+
+    def forward(self, input_ids: torch.Tensor):
+        word_embedding = self.word_embedding(input_ids)
+        position_embedding = self.position_embedding(input_ids)
+
+        embeddings = word_embedding + position_embedding
+        embeddings = self.layer_norm(embeddings)
+        embeddings = self.dropout(embeddings)
+
+        return embeddings

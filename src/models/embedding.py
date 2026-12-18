@@ -79,6 +79,12 @@ class BertEmbedding(nn.Module):
         self.dropout = nn.Dropout(p=dropout_prob)
 
     def forward(self, input_ids: torch.Tensor):
+
+        if input_ids.ndim != 2:
+            raise ValueError(
+                f"input_ids must be a 2D tensor (batch_size, sequence_length), "
+                f"but received shape {tuple(input_ids.shape)}"
+            )
         word_embedding = self.word_embedding(input_ids)
         position_embedding = self.position_embedding(input_ids)
 

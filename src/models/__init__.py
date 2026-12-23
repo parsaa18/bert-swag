@@ -9,6 +9,8 @@ from .feed_forward import FeedForward
 from .transformer_block import TransformerEncoderBlock
 from .encoder import TransformerEncoder
 
+from .bert import BertModel
+
 __all__ = [
     "WordEmbeddings",
     "PositionEmbeddings",
@@ -19,4 +21,5 @@ __all__ = [
     "FeedForward",
     "TransformerEncoderBlock",
     "TransformerEncoder",
+    "BertModel",
 ]

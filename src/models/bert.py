@@ -1,0 +1,57 @@
+import torch
+from torch import nn
+
+
+from .embedding import BertEmbedding
+from .encoder import TransformerEncoder
+
+
+class BertModel(nn.Module):
+
+    def __init__(
+        self,
+        vocab_size: int,
+        embedding_dim: int,
+        max_position_embeddings: int,
+        type_vocab_size: int,
+        hidden_layers_num: int,
+        attention_heads_num: int,
+        intermediate_dim: int,
+        pad_token_id: int = 0,
+        dropout_prob: float = 0.1,
+        layer_norm_eps: float = 1e-12,
+    ):
+
+        super().__init__()
+
+        self.embedding = BertEmbedding(
+            vocab_size=vocab_size,
+            embedding_dim=embedding_dim,
+            max_position_embeddings=max_position_embeddings,
+            layer_norm_eps=layer_norm_eps,
+            pad_token_id=pad_token_id,
+            type_vocab_size=type_vocab_size,
+            dropout_prob=dropout_prob,
+        )
+
+        self.encoder = TransformerEncoder(
+            hidden_layers_num=hidden_layers_num,
+            dropout_prob=dropout_prob,
+            attention_heads_num=attention_heads_num,
+            embedding_dim=embedding_dim,
+            intermediate_dim=intermediate_dim,
+            layer_norm_eps=layer_norm_eps,
+        )
+
+    def forward(
+        self,
+        input_ids: torch.Tensor,
+        token_type_ids: torch.Tensor | None = None,
+        attention_mask: torch.Tensor | None = None,
+    ) -> tuple[torch.Tensor, list[torch.Tensor]]:
+
+        hidden_states = self.embedding(input_ids, token_type_ids)
+        hidden_states, all_attention_weights = self.encoder(
+            hidden_states, attention_mask
+        )
+        return hidden_states, all_attention_weights

@@ -4,6 +4,7 @@ from .dataset import MLMDataset
 from .loading import load_wikitext
 from .preprocessing import preprocess_dataset
 from .storage import load_from_disk, save_processed_dataset
+from .data_loader import create_dataloader
 
 __all__ = [
     "mask_tokens",
@@ -13,4 +14,5 @@ __all__ = [
     "preprocess_dataset",
     "load_from_disk",
     "save_processed_dataset",
+    "create_dataloader",
 ]

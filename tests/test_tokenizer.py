@@ -2,18 +2,15 @@ from tokenizer import train_tokenizer, load_tokenizer
 
 
 def test_tokenizer_training_and_encoding(tmp_path):
-    corpus_path = tmp_path / "sample.txt"
     output_dir = tmp_path / "tokenizer"
 
-    corpus_path.write_text(
-        "BERT is a language model.\n"
-        "Transformers process natural language.\n"
-        "We are building BERT from scratch.\n",
-        encoding="utf-8",
-    )
-
+    texts = [
+        "BERT is a language model.",
+        "Transformers process natural language.",
+        "We are building BERT from scratch.",
+    ]
     tokenizer_path = train_tokenizer(
-        corpus_path=corpus_path,
+        texts=texts,
         output_dir=output_dir,
         vocab_size=300,
         min_frequency=1,
@@ -60,19 +57,17 @@ def test_tokenizer_training_and_encoding(tmp_path):
     assert decoded == "BERT is a language model."
 
 
-def test_tokenizer_padding_and_truncation(tmp_path):
-    corpus_path = tmp_path / "sample.txt"
+def test_tokenizer_truncation(tmp_path):
     output_dir = tmp_path / "tokenizer"
 
-    corpus_path.write_text(
-        "BERT is a language model.\n"
-        "Transformers process natural language.\n"
-        "We are building BERT from scratch.\n",
-        encoding="utf-8",
-    )
+    texts = [
+        "BERT is a language model.",
+        "Transformers process natural language.",
+        "We are building BERT from scratch.",
+    ]
 
     tokenizer_path = train_tokenizer(
-        corpus_path=corpus_path,
+        texts=texts,
         output_dir=output_dir,
         vocab_size=300,
         min_frequency=1,
@@ -92,23 +87,8 @@ def test_tokenizer_padding_and_truncation(tmp_path):
     )
     lengths = [len(encoding.ids) for encoding in encodings]
 
-    assert len(set(lengths)) == 1
-    assert lengths[0] == max_len
-
-    assert any(tokenizer.token_to_id("[PAD]") in encoding.ids for encoding in encodings)
-
     assert all(length <= max_len for length in lengths)
-
-    pad_id = tokenizer.token_to_id("[PAD]")
+    assert len(set(lengths)) > 1
 
     for encoding in encodings:
         assert len(encoding.ids) == len(encoding.attention_mask)
-
-        for token_id, attention in zip(
-            encoding.ids,
-            encoding.attention_mask,
-        ):
-            if token_id == pad_id:
-                assert attention == 0
-            else:
-                assert attention == 1

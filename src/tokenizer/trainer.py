@@ -1,4 +1,5 @@
 from pathlib import Path
+from collections.abc import Iterable
 
 from tokenizers import (
     Tokenizer,
@@ -20,16 +21,12 @@ SPECIAL_TOKENS = [
 
 
 def train_tokenizer(
-    corpus_path: str | Path,
+    texts: Iterable[str],
     output_dir: str | Path,
     vocab_size: int = 8000,
     min_frequency: int = 2,
 ) -> Path:
-    corpus_path = Path(corpus_path)
     output_dir = Path(output_dir)
-
-    if not corpus_path.is_file():
-        raise FileNotFoundError(f"Corpus not found: {corpus_path}")
 
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -47,8 +44,8 @@ def train_tokenizer(
         show_progress=True,
     )
 
-    tokenizer.train(
-        files=[str(corpus_path)],
+    tokenizer.train_from_iterator(
+        iterator=texts,
         trainer=bpe_trainer,
     )
 

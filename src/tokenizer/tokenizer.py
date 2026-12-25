@@ -17,8 +17,10 @@ def load_tokenizer(
     if max_length is not None:
         tokenizer.enable_truncation(max_length=max_length)
 
-    tokenizer.enable_padding(
-        pad_id=tokenizer.token_to_id("[PAD]"),
-        pad_token="[PAD]",
-    )
+    # tokenizer.enable_padding(
+    #     pad_id=tokenizer.token_to_id("[PAD]"),
+    #     pad_token="[PAD]",
+    # )
+
+    # tokenizer padding is disabled because we added padding sequence inside data collator
     return tokenizer

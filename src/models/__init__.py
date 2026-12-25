@@ -10,6 +10,7 @@ from .transformer_block import TransformerEncoderBlock
 from .encoder import TransformerEncoder
 
 from .bert import BertModel
+from .mlm import MLMHead
 
 __all__ = [
     "WordEmbeddings",
@@ -22,4 +23,5 @@ __all__ = [
     "TransformerEncoderBlock",
     "TransformerEncoder",
     "BertModel",
+    "MLMHead",
 ]

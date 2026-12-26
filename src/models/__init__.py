@@ -9,7 +9,7 @@ from .feed_forward import FeedForward
 from .transformer_block import TransformerEncoderBlock
 from .encoder import TransformerEncoder
 
-from .bert import BertModel
+from .bert import BertModel, BertForMaskedLM
 from .mlm import MLMHead
 
 __all__ = [
@@ -24,4 +24,5 @@ __all__ = [
     "TransformerEncoder",
     "BertModel",
     "MLMHead",
+    "BertForMaskedLM",
 ]

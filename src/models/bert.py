@@ -19,7 +19,8 @@ class BertModel(nn.Module):
         attention_heads_num: int,
         intermediate_dim: int,
         pad_token_id: int = 0,
-        dropout_prob: float = 0.1,
+        transformer_dropout_prob: float = 0.1,
+        embedding_dropout_prob: float = 0.1,
         layer_norm_eps: float = 1e-12,
     ):
 
@@ -32,12 +33,12 @@ class BertModel(nn.Module):
             layer_norm_eps=layer_norm_eps,
             pad_token_id=pad_token_id,
             type_vocab_size=type_vocab_size,
-            dropout_prob=dropout_prob,
+            dropout_prob=embedding_dropout_prob,
         )
 
         self.encoder = TransformerEncoder(
             hidden_layers_num=hidden_layers_num,
-            dropout_prob=dropout_prob,
+            dropout_prob=transformer_dropout_prob,
             attention_heads_num=attention_heads_num,
             embedding_dim=embedding_dim,
             intermediate_dim=intermediate_dim,
@@ -69,7 +70,8 @@ class BertForMaskedLM(nn.Module):
         attention_heads_num: int,
         hidden_layers_num: int,
         type_vocab_size: int = 2,
-        dropout_prob: float = 0.1,
+        transformer_dropout_prob: float = 0.1,
+        embedding_dropout_prob: float = 0.1,
         layer_norm_eps: float = 1e-12,
     ):
         super().__init__()
@@ -83,7 +85,8 @@ class BertForMaskedLM(nn.Module):
             attention_heads_num=attention_heads_num,
             hidden_layers_num=hidden_layers_num,
             type_vocab_size=type_vocab_size,
-            dropout_prob=dropout_prob,
+            embedding_dropout_prob=embedding_dropout_prob,
+            transformer_dropout_prob=transformer_dropout_prob,
             layer_norm_eps=layer_norm_eps,
         )
 

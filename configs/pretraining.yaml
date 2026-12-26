@@ -1,8 +1,43 @@
 project:
-  name: bert-swag
+  name: bert-wikitext2
   stage: pretraining
+  seed: 42
 
-paths:
-  data: data/
-  checkpoints: checkpoints/
-  outputs: outputs/
+data:
+  train_path: data/processed/train
+  validation_path: data/processed/validation
+  max_sequence_length: 128
+
+tokenizer:
+  path: artifacts/tokenizer/tokenizer.json
+
+dataloader:
+  batch_size: 8
+  num_workers: 0
+  pin_memory: true
+
+mlm:
+  probability: 0.15
+
+optimizer:
+  name: adamw
+  learning_rate: 0.00005
+  weight_decay: 0.01
+  betas: [0.9, 0.999]
+  epsilon: 0.00000001
+
+scheduler:
+  name: linear
+  warmup_ratio: 0.1
+
+training:
+  epochs: 10
+  gradient_accumulation_steps: 1
+  max_grad_norm: 1.0
+
+checkpoint:
+  output_dir: artifacts/checkpoints/pretraining
+  save_every_epochs: 1
+
+logging:
+  log_every_steps: 50

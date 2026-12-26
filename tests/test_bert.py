@@ -15,7 +15,8 @@ def bert():
         attention_heads_num=4,
         hidden_layers_num=2,
         type_vocab_size=2,
-        dropout_prob=0.0,
+        embedding_dropout_prob=0.0,
+        transformer_dropout_prob=0.0,
     )
 
 

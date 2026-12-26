@@ -36,6 +36,8 @@ def train_one_epoch(
 
     total_loss = 0.0
     total_batches = len(dataloader)
+    total_correct = 0
+    total_masked_tokens = 0
 
     optimizer.zero_grad(set_to_none=True)
 
@@ -71,6 +73,12 @@ def train_one_epoch(
             raise RuntimeError(f"Non-finite loss detected: {loss.item()}")
         total_loss += loss.item()
 
+        predictions = logits.argmax(dim=-1)
+        masked_positions = labels != -100
+        total_correct += ((predictions == labels) & masked_positions).sum().item()
+
+        total_masked_tokens += masked_positions.sum().item()
+
         should_update = (
             batch_idx + 1
         ) % gradient_accumulation_steps == 0 or batch_idx + 1 == total_batches
@@ -89,5 +97,42 @@ def train_one_epoch(
 
     return {
         "loss": total_loss / total_batches,
+        "accuracy": total_correct / total_masked_tokens,
         "learning_rate": optimizer.param_groups[0]["lr"],
     }
+
+
+def train(
+    model: nn.Module,
+    dataloader: DataLoader,
+    optimizer: Optimizer,
+    scheduler: LambdaLR,
+    loss_fn: nn.Module,
+    device: torch.device,
+    epochs: int,
+    gradient_accumulation_steps: int = 1,
+    max_grad_norm: float = 1.0,
+) -> None:
+
+    if epochs < 1:
+        raise ValueError("epochs must be at least 1.")
+
+    for epoch in range(epochs):
+
+        train_metrics = train_one_epoch(
+            model=model,
+            dataloader=dataloader,
+            optimizer=optimizer,
+            scheduler=scheduler,
+            loss_fn=loss_fn,
+            device=device,
+            gradient_accumulation_steps=gradient_accumulation_steps,
+            max_grad_norm=max_grad_norm,
+        )
+
+        print(
+            f"Epoch [{epoch + 1}/{epochs}] "
+            f"Loss: {train_metrics['loss']:.4f} "
+            f"Accuracy: {train_metrics['accuracy']:.4f} "
+            f"LR: {train_metrics['learning_rate']:.8f}"
+        )

@@ -7,6 +7,7 @@ def mask_tokens(
     vocab_size: int,
     mask_token_id: int,
     mlm_prob: float = 0.15,
+    generator: torch.Generator | None = None,
 ):
 
     if input_ids.ndim != 2:
@@ -36,7 +37,7 @@ def mask_tokens(
     )
 
     probability_matrix.masked_fill_(special_tokens_mask.bool(), 0)
-    masked_indices = torch.bernoulli(probability_matrix).bool()
+    masked_indices = torch.bernoulli(probability_matrix, generator=generator).bool()
 
     labels[~masked_indices] = (
         -100
@@ -46,7 +47,8 @@ def mask_tokens(
 
     indices_replaced = (
         torch.bernoulli(
-            torch.full(input_ids.shape, 0.8, device=input_ids.device)
+            torch.full(input_ids.shape, 0.8, device=input_ids.device),
+            generator=generator,
         ).bool()
         & masked_indices  # 80 percent of the selected masked indicies will be replaced with mask , 10 percent will be replaced with random token and other 10 won't change
     )
@@ -54,7 +56,8 @@ def mask_tokens(
     masked_input_ids[indices_replaced] = mask_token_id
     indices_random = (
         torch.bernoulli(
-            torch.full(input_ids.shape, 0.5, device=input_ids.device)
+            torch.full(input_ids.shape, 0.5, device=input_ids.device),
+            generator=generator,
         ).bool()
         & masked_indices
         & ~indices_replaced
@@ -65,6 +68,7 @@ def mask_tokens(
         size=input_ids.shape,
         dtype=input_ids.dtype,
         device=input_ids.device,
+        generator=generator,
     )
     masked_input_ids[indices_random] = random_words[indices_random]
 

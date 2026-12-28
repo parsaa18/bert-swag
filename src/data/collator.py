@@ -12,11 +12,13 @@ class MLMCollator:
         mask_token_id: int,
         vocab_size: int,
         mlm_prob: float = 0.15,
+        generator: torch.Generator | None = None,
     ):
         self.pad_token_id = pad_token_id
         self.mask_token_id = mask_token_id
         self.vocab_size = vocab_size
         self.mlm_prob = mlm_prob
+        self.generator = generator
 
     def _pad_sequences(self, examples):
 
@@ -50,6 +52,7 @@ class MLMCollator:
             vocab_size=self.vocab_size,
             mask_token_id=self.mask_token_id,
             mlm_prob=self.mlm_prob,
+            generator=self.generator,
         )
 
         return masked_input_ids, labels

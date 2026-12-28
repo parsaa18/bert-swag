@@ -4,6 +4,7 @@ from torch import nn
 from torch.utils.data import DataLoader
 from torch.optim import Optimizer
 from torch.optim.lr_scheduler import LambdaLR
+from data import MLMCollator
 
 
 def calculate_total_steps(
@@ -96,7 +97,7 @@ def train_one_epoch(
 
             optimizer.step()
             scheduler.step()
-
+            print("Scheduler step:", scheduler.last_epoch)
             optimizer.zero_grad(set_to_none=True)
 
     if total_masked_tokens == 0:
@@ -118,6 +119,10 @@ def validate_one_epoch(
 
     if len(dataloader) == 0:
         raise ValueError("Validation DataLoader is empty.")
+
+    if isinstance(dataloader.collate_fn, MLMCollator):
+        if dataloader.collate_fn.generator is not None:
+            dataloader.collate_fn.generator.manual_seed(42)
 
     model.eval()
 

@@ -99,7 +99,6 @@ def train_one_epoch(
 
             optimizer.step()
             scheduler.step()
-            print("Scheduler step:", scheduler.last_epoch)
             optimizer.zero_grad(set_to_none=True)
 
     if total_masked_tokens == 0:
@@ -185,15 +184,17 @@ def train(
     device: torch.device,
     epochs: int,
     checkpoint_dir: str | Path,
-    save_every_epochs: int = 1,
+    save_every_epochs: int = 5,
     gradient_accumulation_steps: int = 1,
     max_grad_norm: float = 1.0,
+    start_epoch: int = 0,
+    best_validation_loss: float = float("inf"),
 ) -> None:
 
     if epochs < 1:
         raise ValueError("epochs must be at least 1.")
 
-    for epoch in range(epochs):
+    for epoch in range(start_epoch, epochs):
 
         train_metrics = train_one_epoch(
             model=model,
@@ -208,6 +209,24 @@ def train(
         validation_metrics = validate_one_epoch(
             model, validation_dataloader, loss_fn, device
         )
+
+        if validation_metrics["loss"] < best_validation_loss:
+            best_validation_loss = validation_metrics["loss"]
+
+            checkpoint = create_checkpoint(
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+                epoch=epoch + 1,
+                validation_loss=validation_metrics["loss"],
+            )
+            Path(checkpoint_dir).mkdir(parents=True, exist_ok=True)
+
+            best_checkpoint_path = Path(checkpoint_dir) / "best_checkpoint.pt"
+            torch.save(checkpoint, best_checkpoint_path)
+
+            print(f"Best checkpoint updated: {best_checkpoint_path}")
+
         if (epoch + 1) % save_every_epochs == 0:
             checkpoint = create_checkpoint(
                 model=model,
@@ -222,6 +241,7 @@ def train(
             )
 
             print(f"Checkpoint saved: {checkpoint_path}")
+
         print(
             f"Epoch [{epoch + 1}/{epochs}] "
             f"Loss: {train_metrics['loss']:.4f} "

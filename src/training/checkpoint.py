@@ -11,6 +11,7 @@ def create_checkpoint(
     optimizer: Optimizer,
     scheduler: LambdaLR,
     epoch: int,
+    validation_loss: float | None = None,
 ) -> dict:
 
     checkpoint = {
@@ -18,6 +19,7 @@ def create_checkpoint(
         "model_state_dict": model.state_dict(),
         "optimizer_state_dict": optimizer.state_dict(),
         "scheduler_state_dict": scheduler.state_dict(),
+        "validation_loss": validation_loss,
         "rng_state": {
             "torch": torch.get_rng_state(),
             "cuda": (
@@ -63,10 +65,56 @@ def load_checkpoint(
     scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
     rng_state = checkpoint["rng_state"]
 
-    torch.set_rng_state(rng_state["torch"])
+    torch.set_rng_state(rng_state["torch"].cpu())
 
     if rng_state["cuda"] is not None and torch.cuda.is_available():
-        torch.cuda.set_rng_state_all(rng_state["cuda"])
+        torch.cuda.set_rng_state_all([state.cpu() for state in rng_state["cuda"]])
 
     random.setstate(rng_state["python"])
     return checkpoint["epoch"]
+
+
+def get_latest_checkpoint(
+    checkpoint_dir: str | Path,
+) -> Path | None:
+
+    checkpoint_dir = Path(checkpoint_dir)
+
+    if not checkpoint_dir.is_dir():
+        return None
+
+    checkpoints = list(checkpoint_dir.glob("checkpoint_epoch_*.pt"))
+
+    if not checkpoints:
+        return None
+
+    return max(checkpoints, key=lambda path: int(path.stem.split("_")[-1]))
+
+
+def get_best_checkpoint(checkpoint_dir: str | Path) -> Path | None:
+    checkpoint_dir = Path(checkpoint_dir)
+
+    best_checkpoint_path = checkpoint_dir / "best_checkpoint.pt"
+
+    if not best_checkpoint_path.is_file():
+        return None
+
+    return best_checkpoint_path
+
+
+def get_best_validation_loss(checkpoint_dir: str | Path) -> float:
+    best_checkpoint_path = get_best_checkpoint(checkpoint_dir)
+
+    if best_checkpoint_path is None:
+        return float("inf")
+
+    checkpoint = torch.load(
+        best_checkpoint_path,
+        map_location="cpu",
+        weights_only=False,
+    )
+    validation_loss = checkpoint.get("validation_loss")
+
+    if validation_loss is None:
+        raise ValueError("Best checkpoint does not contain validation_loss.")
+    return validation_loss

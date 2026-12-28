@@ -5,6 +5,8 @@ from torch.utils.data import DataLoader
 from torch.optim import Optimizer
 from torch.optim.lr_scheduler import LambdaLR
 from data import MLMCollator
+from pathlib import Path
+from .checkpoint import create_checkpoint, save_checkpoint
 
 
 def calculate_total_steps(
@@ -182,6 +184,8 @@ def train(
     loss_fn: nn.Module,
     device: torch.device,
     epochs: int,
+    checkpoint_dir: str | Path,
+    save_every_epochs: int = 1,
     gradient_accumulation_steps: int = 1,
     max_grad_norm: float = 1.0,
 ) -> None:
@@ -204,7 +208,20 @@ def train(
         validation_metrics = validate_one_epoch(
             model, validation_dataloader, loss_fn, device
         )
+        if (epoch + 1) % save_every_epochs == 0:
+            checkpoint = create_checkpoint(
+                model=model,
+                optimizer=optimizer,
+                scheduler=scheduler,
+                epoch=epoch + 1,
+            )
 
+            checkpoint_path = save_checkpoint(
+                checkpoint=checkpoint,
+                output_dir=checkpoint_dir,
+            )
+
+            print(f"Checkpoint saved: {checkpoint_path}")
         print(
             f"Epoch [{epoch + 1}/{epochs}] "
             f"Loss: {train_metrics['loss']:.4f} "

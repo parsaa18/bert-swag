@@ -51,9 +51,10 @@ def save_checkpoint(
 def load_checkpoint(
     checkpoint_path: str | Path,
     model: nn.Module,
-    optimizer: Optimizer,
-    scheduler: LambdaLR,
     device: torch.device,
+    optimizer: Optimizer | None = None,
+    scheduler: LambdaLR | None = None,
+    is_finetuning: bool = False,
 ) -> int:
     checkpoint = torch.load(
         checkpoint_path,
@@ -61,8 +62,16 @@ def load_checkpoint(
         weights_only=False,
     )
     model.load_state_dict(checkpoint["model_state_dict"])
+
+    if is_finetuning:
+        return 0
+
+    if optimizer is None or scheduler is None:
+        raise ValueError("Optimizer and scheduler are required when resuming training.")
+
     optimizer.load_state_dict(checkpoint["optimizer_state_dict"])
     scheduler.load_state_dict(checkpoint["scheduler_state_dict"])
+
     rng_state = checkpoint["rng_state"]
 
     torch.set_rng_state(rng_state["torch"].cpu())
@@ -71,6 +80,7 @@ def load_checkpoint(
         torch.cuda.set_rng_state_all([state.cpu() for state in rng_state["cuda"]])
 
     random.setstate(rng_state["python"])
+
     return checkpoint["epoch"]
 
 
